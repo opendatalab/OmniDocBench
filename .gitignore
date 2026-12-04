@@ -48,3 +48,6 @@ data_md/
 tmp/
 1.6_infer/
 worktrees/
+scp_jobs/
+scp_jobs_smoke/
+scp_data/
