@@ -31,17 +31,10 @@ dependencies = [
 
 [project.scripts]
 omnidocbench-eval = "src.cli:main"
-omnidocbench-scp = "scp_server.server:run"
-
-[project.optional-dependencies]
-scp = [
-  "mcp>=1.2,<2",
-  "uvicorn>=0.30.0",
-]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*", "scp_server*"]
+include = ["src*"]
 
 [tool.omnidocbench.runtime]
 entrypoint = "python pdf_validation.py --config <config_path>"
