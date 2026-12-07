@@ -63,6 +63,8 @@ Currently supported metrics include:
 ## Updates
 
 
+[2026/12/07] Added PaddleOCR-VL-1.8 leaderboard results.
+
 [2026/12/04] Added Ki-OCR leaderboard results.
 
 [2026/11/26] Added Sangfor-OCR leaderboard results; updated Youtu-Parsing-Omni leaderboard results (Omni-modal Parser, 5B).
@@ -545,10 +547,21 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
     </thead>
     <tbody>
         <tr>
+            <td>PaddleOCR-VL-1.8</td>
+            <td>Specialized VLMs</td>
+            <td>0.9B</td>
+            <td><strong>97.43</strong></td>
+            <td>0.0259</td>
+            <td><ins>98.2547</ins></td>
+            <td>96.6264</td>
+            <td>98.3333</td>
+            <td>0.1129</td>
+        </tr>
+        <tr>
             <td>Ki-OCR</td>
             <td>Specialized VLMs</td>
             <td>1.3B</td>
-            <td><strong>97.27</strong></td>
+            <td><ins>97.27</ins></td>
             <td><strong>0.0241</strong></td>
             <td>97.5894</td>
             <td>96.6351</td>
@@ -559,7 +572,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>Sangfor-OCR</td>
             <td>Specialized VLMs</td>
             <td>1.2B</td>
-            <td><ins>97.12</ins></td>
+            <td>97.12</td>
             <td>0.0288</td>
             <td><strong>98.5932</strong></td>
             <td>95.6527</td>
@@ -627,7 +640,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>1.3B</td>
             <td>96.44</td>
             <td>0.0316</td>
-            <td><ins>98.0814</ins></td>
+            <td>98.0814</td>
             <td>94.3999</td>
             <td>96.5967</td>
             <td>0.1269</td>
@@ -2145,6 +2158,11 @@ We provide several tools in the `tools` directory:
       <td>PaddleOCR-VL-1.5</td>
       <td><a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a></td>
       <td><a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5">Hugging Face PaddleOCR-VL-1.5</a></td>
+    </tr>
+    <tr>
+      <td>PaddleOCR-VL-1.8</td>
+      <td><a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a></td>
+      <td><a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8">Hugging Face PaddleOCR-VL-1.8</a></td>
     </tr>
     <tr>
       <td>FD-RL</td>
