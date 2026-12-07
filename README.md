@@ -646,6 +646,17 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>0.1269</td>
         </tr>
         <tr>
+            <td>PaddleOCR-VL-1.8</td>
+            <td>Specialized VLMs</td>
+            <td>0.9B</td>
+            <td>97.44</td>
+            <td>0.0258</td>
+            <td>98.35</td>
+            <td>96.56</td>
+            <td>98.31</td>
+            <td>0.1131</td>
+        </tr>
+        <tr>
             <td>PaddleOCR-VL-1.6</td>
             <td>Specialized VLMs</td>
             <td>0.9B</td>
