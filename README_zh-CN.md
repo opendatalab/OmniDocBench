@@ -1055,7 +1055,7 @@ end2end_eval:          # 指定task名称，端到端评测通用该task
       data_path: ./demo_data/omnidocbench_demo/OmniDocBench_demo.json  # OmniDocBench的路径
     prediction:
       data_path: ./demo_data/end2end            # 模型对PDF页面解析markdown结果的文件夹路径
-    match_method: quick_match                    # 匹配方式，可选有: no_split/no_split/quick_match
+    match_method: quick_match                    # 匹配方式，可选有: no_split/simple_match/quick_match
     filter:                                      # 页面级别的筛选
       language: english                          # 需要评测的页面属性以及对应标签
 ```
@@ -1117,7 +1117,7 @@ end2end_eval:          # 指定task名称，端到端评测通用该task
       page_info: ./demo_data/omnidocbench_demo/OmniDocBench_demo.json          # OmniDocBench的JSON文件路径，主要是用于获取页面级别的属性
     prediction:                                          # 针对模型预测结果的配置
       data_path: ./demo_data/end2end                     # 模型对PDF页面解析markdown结果的文件夹路径
-    match_method: quick_match                            # 匹配方式，可选有: no_split/no_split/quick_match
+    match_method: quick_match                            # 匹配方式，可选有: no_split/simple_match/quick_match
     filter:                                              # 页面级别的筛选
       language: english                                  # 需要评测的页面属性以及对应标签
 ```
