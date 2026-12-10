@@ -1068,7 +1068,7 @@ end2end_eval:          # Specify task name, common for end-to-end evaluation
       data_path: ./demo_data/omnidocbench_demo/OmniDocBench_demo.json  # Path to OmniDocBench
     prediction:
       data_path: ./demo_data/end2end            # Folder path for model's PDF page parsing markdown results
-    match_method: quick_match                    # Matching method, options: no_split/no_split/quick_match
+    match_method: quick_match                    # Matching method, options: no_split/simple_match/quick_match
     filter:                                      # Page-level filtering
       language: english                          # Page attributes and corresponding tags to evaluate
 ```
@@ -1130,7 +1130,7 @@ end2end_eval:          # Specify task name, common for end-to-end evaluation
       page_info: ./demo_data/omnidocbench_demo/OmniDocBench_demo.json          # Path to OmniDocBench JSON file, mainly used to get page-level attributes
     prediction:                                          # Configuration for model predictions
       data_path: ./demo_data/end2end                     # Folder path for model's PDF page parsing markdown results
-    match_method: quick_match                            # Matching method, options: no_split/no_split/quick_match
+    match_method: quick_match                            # Matching method, options: no_split/simple_match/quick_match
     filter:                                              # Page-level filtering
       language: english                                  # Page attributes and corresponding tags to evaluate
 ```
