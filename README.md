@@ -559,10 +559,21 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td><strong>0.1074</strong></td>
         </tr>
         <tr>
+            <td>Lingee-OCR</td>
+            <td>Specialized VLMs</td>
+            <td>1.3B</td>
+            <td><ins>97.49</ins></td>
+            <td>0.0251</td>
+            <td><ins>98.2992</ins></td>
+            <td>96.6924</td>
+            <td><ins>98.5026</ins></td>
+            <td>0.1195</td>
+        </tr>
+        <tr>
             <td>PaddleOCR-VL-1.8</td>
             <td>Specialized VLMs</td>
             <td>0.9B</td>
-            <td><ins>97.43</ins></td>
+            <td>97.43</td>
             <td>0.0259</td>
             <td>98.2547</td>
             <td>96.6264</td>
@@ -577,7 +588,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td><ins>0.0241</ins></td>
             <td>97.5894</td>
             <td>96.6351</td>
-            <td><ins>98.4606</ins></td>
+            <td>98.4606</td>
             <td>0.1203</td>
         </tr>
         <tr>
@@ -586,7 +597,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>1.2B</td>
             <td>97.12</td>
             <td>0.0288</td>
-            <td><ins>98.5932</ins></td>
+            <td>98.5932</td>
             <td>95.6527</td>
             <td>97.5051</td>
             <td>0.1174</td>
