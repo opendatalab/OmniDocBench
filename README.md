@@ -62,6 +62,7 @@ Currently supported metrics include:
 
 ## Updates
 
+[2026/12/17] Added Lingee-OCR (based on [SoMark OXR-1.0](https://github.com/SoMarkAI/OXR)) leaderboard results.
 [2026/12/17] Added Uzhi-OCR Luma 3.1 leaderboard results.
 
 [2026/12/07] Added PaddleOCR-VL-1.8 leaderboard results.
