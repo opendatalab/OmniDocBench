@@ -60,6 +60,8 @@ OmniDocBench
 - [引用](#引用)
 
 ## 更新
+[2026/12/17] 新增 Uzhi-OCR Luma 3.1 榜单结果。
+
 [2026/12/07] 新增PaddleOCR-VL-1.8的榜单。
 
 [2026/12/04] 新增Ki-OCR的榜单。
@@ -532,6 +534,17 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
         </tr>
     </thead>
     <tbody>
+        <tr>
+            <td>Uzhi-OCR Luma 3.1</td>
+            <td>Specialized VLMs</td>
+            <td>0.85B</td>
+            <td>97.52</td>
+            <td>0.0231</td>
+            <td>98.8063</td>
+            <td>96.0696</td>
+            <td>98.1477</td>
+            <td>0.1074</td>
+        </tr>
         <tr>
             <td>PaddleOCR-VL-1.8</td>
             <td>Specialized VLMs</td>
