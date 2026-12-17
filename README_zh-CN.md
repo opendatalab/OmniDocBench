@@ -61,6 +61,7 @@ OmniDocBench
 
 ## 更新
 [2026/12/17] 新增 Lingee-OCR（基于 [SoMark OXR-1.0](https://github.com/SoMarkAI/OXR)）榜单结果。
+
 [2026/12/17] 新增 Uzhi-OCR Luma 3.1 榜单结果。
 
 [2026/12/07] 新增PaddleOCR-VL-1.8的榜单。
