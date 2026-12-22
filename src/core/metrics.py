@@ -5,6 +5,7 @@ from collections import defaultdict
 import pandas as pd
 from tabulate import tabulate
 
+from src.core.preprocess.read_files import page_image_name
 from src.metrics.cal_metric import (
     call_BLEU,
     call_CDM,
@@ -102,7 +103,7 @@ def get_page_split(samples, page_info, gt_page_names=None, expected_metrics=None
         return {}
     result_list = defaultdict(list)
     for sample in samples:
-        img_name = sample['img_id'] if sample['img_id'].endswith('.jpg') or sample['img_id'].endswith('.png') else '_'.join(sample['img_id'].split('_')[:-1])
+        img_name = page_image_name(sample['img_id'])
         page_info_s = page_info[img_name]
         if not sample.get('metric'):
             continue

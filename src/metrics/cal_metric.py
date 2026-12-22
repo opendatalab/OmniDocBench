@@ -16,6 +16,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from src.core.preprocess import strip_formula_tags
+from src.core.preprocess.read_files import page_image_name
 from src.core.registry import METRIC_REGISTRY
 from src.runtime.concurrency import resolve_cdm_workers, resolve_teds_workers
 from .cdm.modules.texlive_env import describe_tex_runtime
@@ -365,7 +366,7 @@ class call_Edit_dist():
     def evaluate(self, group_info=[], save_name='default'):
         samples = self.samples
         for sample in samples:
-            img_name = sample['img_id'] if sample['img_id'].endswith('.jpg') or sample['img_id'].endswith('.png') else '_'.join(sample['img_id'].split('_')[:-1])
+            img_name = page_image_name(sample['img_id'])
             sample['image_name'] = img_name
             gt = sample['norm_gt'] if sample.get('norm_gt') else sample['gt']
             pred = sample['norm_pred'] if sample.get('norm_pred') else sample['pred']

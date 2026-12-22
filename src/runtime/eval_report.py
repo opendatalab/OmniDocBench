@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from src.core.preprocess.read_files import page_image_name
 from src.metrics.cdm.modules.texlive_env import build_tex_env, resolve_cjk_font_family, resolve_tex_binary
 
 
@@ -57,26 +58,15 @@ def _safe_get(mapping, *path, default=None):
     return current
 
 
-def _normalize_img_name(img_id):
-    img_id = str(img_id or '')
-    if not img_id:
-        return ''
-    if img_id.endswith('.jpg') or img_id.endswith('.png'):
-        return img_id
-    if '_' in img_id:
-        return '_'.join(img_id.split('_')[:-1])
-    return img_id
-
-
 def build_metric_page_denominators(samples, gt_page_names=None, expected_metrics=None):
     metric_names = list(expected_metrics or [])
     if 'TEDS' in metric_names and 'TEDS_structure_only' not in metric_names:
         metric_names.append('TEDS_structure_only')
 
     sample_pages = {
-        _normalize_img_name(sample.get('img_id'))
+        page_image_name(sample.get('img_id'))
         for sample in (samples or [])
-        if sample.get('metric') and _normalize_img_name(sample.get('img_id'))
+        if sample.get('metric') and page_image_name(sample.get('img_id'))
     }
     page_count = len(set(gt_page_names or [])) if gt_page_names else len(sample_pages)
 
