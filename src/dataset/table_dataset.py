@@ -39,8 +39,8 @@ class RecognitionTableDataset():
             p = normalized_table(p, self.pred_table_format)
             r = normalized_table(r, self.pred_table_format)
             samples.append({
-                'gt': p,
-                'pred': r,
+                'gt': r,
+                'pred': p,
                 'img_id': img_id,
                 'gt_attribute': [references[img]['attribute']],
             })
