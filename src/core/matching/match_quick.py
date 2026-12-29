@@ -1,7 +1,7 @@
 from scipy.optimize import linear_sum_assignment
 # from rapidfuzz.distance import Levenshtein
 import Levenshtein
-from collections import defaultdict
+from collections import defaultdict, deque
 import copy
 from src.core.matching.match import (
     compute_edit_distance_matrix_new,
@@ -794,6 +794,73 @@ def sort_by_position_skip_inline(items: List[Dict[str, Any]]) -> List[Dict[str, 
             pair[0]                                                   # 原序号，确保稳定
         )
     )
+
+
+def _ignored_prediction_candidates(
+    gt_lines, pred_lines, scored_gt_indices, gt_items, gt_cat_list
+):
+    """Reserve exact matches for scored lines, respecting the order of repeated text."""
+    positions = defaultdict(deque)
+    for idx, line in enumerate(pred_lines):
+        positions[line].append(idx)
+
+    # Normalization can drop empty lines without removing the corresponding items.
+    orders = {}
+    tops = {}
+    if len(gt_items) == len(gt_lines):
+        for idx, item in enumerate(gt_items):
+            order = item.get('order')
+            if isinstance(order, (int, float)) and order > 0:
+                orders[idx] = order
+            poly = item.get('poly')
+            if isinstance(poly, (list, tuple)):
+                ys = poly[1::2]
+                if ys and all(isinstance(y, (int, float)) for y in ys):
+                    tops[idx] = min(ys)
+
+    # The dataset sorts unordered margins first, even when they are below the text.
+    # Only occurrences of the same normalized line compete for a prediction.
+    anchors = defaultdict(list)
+    for idx in scored_gt_indices:
+        orders.setdefault(idx, idx + 1)
+        if idx in tops:
+            anchors[gt_lines[idx]].append((orders[idx], tops[idx]))
+
+    def scan_key(idx):
+        if idx in orders:
+            return orders[idx], 0
+        category = gt_cat_list[idx]
+        copies = anchors.get(gt_lines[idx])
+        if idx in tops and copies:
+            # Insert just before the next scored copy, breaking vertical ties by category.
+            y = tops[idx]
+            below = (
+                order for order, top in copies
+                if top > y or (top == y and category == 'header')
+            )
+            return min(below, default=float('inf')), -1
+        if category == 'header':
+            return float('-inf'), 0
+        if category in ('footer', 'page_footnote', 'page_number'):
+            return float('inf'), 0
+        return idx + 1, 0
+
+    remaining = Counter(gt_lines[i] for i in scored_gt_indices)
+    reserved = set()
+    for idx in sorted(range(len(gt_lines)), key=scan_key):
+        line = gt_lines[idx]
+        if not positions[line]:
+            continue
+        if idx in scored_gt_indices:
+            reserved.add(positions[line].popleft())
+            remaining[line] -= 1
+        elif len(positions[line]) > remaining[line]:
+            # This occurrence can go to an ignored row without displacing a scored one.
+            positions[line].popleft()
+
+    return [i for i in range(len(pred_lines)) if i not in reserved]
+
+
 def match_gt2pred_quick(gt_items, pred_items, line_type, img_name, truncated_timeout_sec=None, fallback_short_line_max_chars=None, fallback_target_chunk_chars=None, fallback_max_chunk_chars=None, fallback_max_chunk_span=8, fallback_order_window=None, fallback_order_penalty=0.08, split_pred_formula=True):
 
     gt_items = split_gt_equation_arrays(gt_items)
@@ -911,47 +978,33 @@ def match_gt2pred_quick(gt_items, pred_items, line_type, img_name, truncated_tim
 
     merged_ignore_results = []
 
-    if len(ignore_gt_lines) > 0:
-        
+    if ignore_gt_lines:
+        candidates = _ignored_prediction_candidates(
+            norm_gt_lines, norm_pred_lines, set(no_ignores_gt_idxs), gt_items, gt_cat_list
+        )
+        ignore_matrix = compute_edit_distance_matrix_new(
+            ignore_gt_lines, [norm_pred_lines[i] for i in candidates]
+        )
+        # Rejected pairs must not influence which eligible pairs win the assignment.
+        cutoff = 0.25
+        rows, cols = linear_sum_assignment(np.minimum(ignore_matrix, cutoff))
         ignore_matches_dict = {}
+        for gt_idx, col in zip(rows, cols):
+            distance = ignore_matrix[gt_idx, col]
+            if distance >= cutoff:
+                continue
+            pred_idx = candidates[col]
+            ignore_matches_dict[gt_idx] = {
+                'pred_indices': [len(ignore_pred_idxs)],
+                'edit_distance': distance,
+            }
+            ignore_pred_idxs.append(pred_idx)
+            ignore_pred_lines.append(norm_pred_lines[pred_idx])
+            ignores_ori_pred_lines.append(pred_lines[pred_idx])
+            ignores_pred_items.append(pred_items[pred_idx])
 
-        ignore_matrix = compute_edit_distance_matrix_new(ignore_gt_lines, norm_pred_lines)
-        # print("-------------ignore_matrix-------------")
-        # print(ignore_matrix)
-        
-        ignores_gt_indices = set(range(len(ignore_gt_lines)))  
+        ignores_gt_indices = set(range(len(ignore_gt_lines)))
         ignores_pred_indices = set(range(len(ignore_pred_lines)))
-
-        ignore_matches = np.argwhere(ignore_matrix < 0.25) 
-        # print("-------------ignore_matches-------------")
-        # print(ignore_matches)
-        if len(ignore_matches) > 0:
-            ignore_pred_idxs = [_[1] for _ in ignore_matches]
-            ignore_gt_matched_idxs = [ignore_gt_idxs[_[0]] for _ in ignore_matches]
-            # print("-------------ignore_pred_idxs-------------")
-            # print(ignore_pred_idxs)
-            # print("-------------ignore_gt_matched_idxs-------------")
-            # print(ignore_gt_matched_idxs)
-
-            for i in ignore_pred_idxs:
-                ignore_pred_lines.append(norm_pred_lines[i])
-                ignores_ori_pred_lines.append(pred_lines[i])
-                ignores_pred_items.append(pred_items[i])
-            # print("-------------ignore_pred_lines-------------")
-            # for i in ignore_pred_lines:
-            #     print(i)
-
-                ignores_gt_indices = set(range(len(ignore_gt_lines)))  
-                ignores_pred_indices = set(range(len(ignore_pred_lines))) 
-
-            for idx, i in enumerate(ignore_matches):
-                ignore_matches_dict[i[0]] = {
-                    'pred_indices': [idx],
-                    'edit_distance': ignore_matrix[i[0]][i[1]]
-                }
-            # print("-------------ignore_matches_dict-------------")
-            # print(ignore_matches_dict)
-
         ignore_final_matches = merge_matches(ignore_matches_dict, {})
         # print("-------------ignore_final_matches-------------")
         # print(ignore_final_matches)
