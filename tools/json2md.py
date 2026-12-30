@@ -1,10 +1,11 @@
-from PIL import Image
-from tqdm import tqdm
 import json
 import os
-from collections import defaultdict
-import langid
 import re
+from collections import defaultdict
+
+import langid
+from PIL import Image
+
 
 def poly2bbox(poly):
     L = poly[0]
@@ -39,41 +40,39 @@ def replace_repeated_chars(input_str):
     return re.sub(r'([^a-zA-Z0-9])\1{10,}', r'\1\1\1\1', input_str) # For other consecutive symbols (except numbers and letters), replace more than 10 occurrences with 4
 def remove_unencodable_characters(s, encoding):
     return s.encode(encoding, errors='ignore').decode(encoding)
-for sample in samples:
-    annos = []
-    for x in sample['layout_dets']:
-        if x.get('order'):
-            annos.append(x)
 
-    # deal with truncated
-    saved_element_dict = defaultdict(list)
-    related_truncated = []
-    truncated_all = {}
-    for relation in sample["extra"]["relation"]:   # Handle truncated text blocks
-        if relation["relation_type"] == 'truncated':
-            truncated_all[relation["source_anno_id"]] = ""
-            truncated_all[relation["target_anno_id"]] = ""
-            exist_flag = False
-            for merge_list in related_truncated:
-                if relation["source_anno_id"] in merge_list or relation["target_anno_id"] in merge_list:  # Consider cases where three text blocks might need to be merged
-                    merge_list.append(relation["source_anno_id"])
-                    merge_list.append(relation["target_anno_id"])
-                    exist_flag = True
-            if not exist_flag:
-                related_truncated.append([relation["source_anno_id"], relation["target_anno_id"]])       
-    # print('related_truncated: ', related_truncated)
-    merged_annos = []
+
+def group_truncated(annos, relations):
+    """Group each connected set of truncated blocks once, in reading order."""
+    neighbors = defaultdict(list)
+    for relation in relations:
+        if relation["relation_type"] == "truncated":
+            source = relation["source_anno_id"]
+            target = relation["target_anno_id"]
+            neighbors[source].append(target)
+            neighbors[target].append(source)
+
+    remaining = {item["anno_id"]: item for item in annos}
     for item in annos:
-        if item['anno_id'] not in truncated_all.keys():
-            merged_annos.append(item)
-        else:
-            truncated_all[item['anno_id']] = item
-    # print('truncated_all: ', truncated_all)
-    for merge_list in related_truncated:
-        text_block_list = [truncated_all[key] for key in merge_list]
-        # if text_block_a['category_type'] != text_block_b['category_type']:
-        #     print('')    # !!check
-        sorted_block = sorted(text_block_list, key=lambda x: x['order'])
+        if item["anno_id"] not in remaining:
+            continue
+        pending = [item["anno_id"]]
+        group = []
+        while pending:
+            anno_id = pending.pop()
+            if anno_id in remaining:
+                group.append(remaining.pop(anno_id))
+                pending.extend(neighbors[anno_id])
+        yield sorted(group, key=lambda block: block["order"])
+
+
+for sample in samples:
+    annos = [item for item in sample["layout_dets"] if item.get("order")]
+    merged_annos = []
+    for sorted_block in group_truncated(annos, sample["extra"]["relation"]):
+        if len(sorted_block) == 1:
+            merged_annos.append(sorted_block[0])
+            continue
         text = ""
         for block in sorted_block:
             line_content = block['text']
