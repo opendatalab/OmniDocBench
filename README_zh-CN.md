@@ -60,6 +60,8 @@ OmniDocBench
 - [引用](#引用)
 
 ## 更新
+[2026/12/30] 更新 Lingee-OCR（基于 [SoMark OXR-1.0](https://github.com/SoMarkAI/OXR)）的榜单结果（v1.1）。
+
 [2026/12/17] 新增 Lingee-OCR（基于 [SoMark OXR-1.0](https://github.com/SoMarkAI/OXR)）榜单结果。
 
 [2026/12/17] 新增 Uzhi-OCR Luma 3.1 榜单结果。
@@ -537,26 +539,26 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
     </thead>
     <tbody>
         <tr>
+            <td>Lingee-OCR</td>
+            <td>Specialized VLMs</td>
+            <td>1.3B</td>
+            <td><strong>97.61</strong></td>
+            <td>0.0244</td>
+            <td>98.2887</td>
+            <td><ins>96.9815</ins></td>
+            <td><strong>98.6985</strong></td>
+            <td>0.1195</td>
+        </tr>
+        <tr>
             <td>Uzhi-OCR Luma 3.1</td>
             <td>Specialized VLMs</td>
             <td>0.85B</td>
-            <td><strong>97.52</strong></td>
+            <td><ins>97.52</ins></td>
             <td><strong>0.0231</strong></td>
             <td><strong>98.8063</strong></td>
             <td>96.0696</td>
             <td>98.1477</td>
             <td><strong>0.1074</strong></td>
-        </tr>
-        <tr>
-            <td>Lingee-OCR</td>
-            <td>Specialized VLMs</td>
-            <td>1.3B</td>
-            <td><ins>97.49</ins></td>
-            <td>0.0251</td>
-            <td><ins>98.2992</ins></td>
-            <td>96.6924</td>
-            <td><ins>98.5026</ins></td>
-            <td>0.1195</td>
         </tr>
         <tr>
             <td>PaddleOCR-VL-1.8</td>
@@ -586,7 +588,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>1.2B</td>
             <td>97.12</td>
             <td>0.0288</td>
-            <td>98.5932</td>
+            <td><ins>98.5932</ins></td>
             <td>95.6527</td>
             <td>97.5051</td>
             <td>0.1174</td>
@@ -599,7 +601,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>0.026</td>
             <td>96.84</td>
             <td><strong>97.13</strong></td>
-            <td><strong>98.55</strong></td>
+            <td><ins>98.55</ins></td>
             <td><ins>0.11</ins></td>
         </tr>
         <tr>
@@ -620,7 +622,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>96.91</td>
             <td>0.0267</td>
             <td>96.5895</td>
-            <td><ins>96.8183</ins></td>
+            <td>96.8183</td>
             <td>98.1806</td>
             <td>0.1184</td>
         </tr>
