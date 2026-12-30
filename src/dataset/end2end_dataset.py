@@ -2125,7 +2125,9 @@ class End2EndDataset():
     #0403 提取gt的table跟pred的table进行匹配 -> 未匹配上的pred_table 去掉html格式然后丢进去混合匹配
     def process_get_matched_elements(self, sample, pred_content, img_name):
         if self.match_method == 'simple_match':   # add match choice
-            match_gt2pred = match_gt2pred_simple
+            def match_gt2pred(gt_items, pred_items, line_type, img_name):
+                matches, _ = match_gt2pred_simple(gt_items, pred_items, line_type, img_name)
+                return matches
         elif self.match_method == 'quick_match':
             def match_gt2pred(gt_items, pred_items, line_type, img_name):
                 return match_gt2pred_quick(
@@ -2229,7 +2231,7 @@ class End2EndDataset():
         plain_text_match_s = []
         for item in match:
             gt_category = item.get('gt_category_type',None)
-            if gt_category in ['text_block', 'title', 'code_txt', 'code_txt_caption', 'reference', 'equation_caption',
+            if gt_category in ['text_merge', 'text_block', 'title', 'code_txt', 'code_txt_caption', 'reference', 'equation_caption',
                                                     'figure_caption', 'figure_footnote', 'table_caption', 'table_footnote', 'code_algorithm', 'code_algorithm_caption',
                                                     'header', 'footer', 'page_footnote', 'page_number']:
                 plain_text_match_s.append(item)
@@ -2263,7 +2265,7 @@ class End2EndDataset():
         for matches in [plain_text_match_clean, display_formula_match_s, html_table_match_s, latex_table_match_s]:
             if matches:
                 order_match_s.extend(matches)
-        if order_match_s:
+        if order_match_s and self.match_method != 'no_split':
             stage_start = time.monotonic()
             order_match_single = self.get_order_paired(order_match_s, img_name)
             self._log_slow_stage(img_name, 'reading_order_pair', stage_start)
