@@ -60,6 +60,8 @@ OmniDocBench
 - [引用](#引用)
 
 ## 更新
+[2026/12/30] 新增 DT-OCR-1.0 榜单结果。
+
 [2026/12/30] 更新 Lingee-OCR（基于 [SoMark OXR-1.0](https://github.com/SoMarkAI/OXR)）的榜单结果（v1.1）。
 
 [2026/12/17] 新增 Lingee-OCR（基于 [SoMark OXR-1.0](https://github.com/SoMarkAI/OXR)）榜单结果。
@@ -539,10 +541,21 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
     </thead>
     <tbody>
         <tr>
+            <td>DT-OCR-1.0</td>
+            <td>Specialized VLMs</td>
+            <td>0.8B</td>
+            <td><strong>97.74</strong></td>
+            <td>0.0256</td>
+            <td><strong>98.8844</strong></td>
+            <td>96.9075</td>
+            <td>98.5873</td>
+            <td>0.1121</td>
+        </tr>
+        <tr>
             <td>Lingee-OCR</td>
             <td>Specialized VLMs</td>
             <td>1.3B</td>
-            <td><strong>97.61</strong></td>
+            <td>97.61</td>
             <td>0.0244</td>
             <td>98.2887</td>
             <td><ins>96.9815</ins></td>
@@ -555,7 +568,7 @@ $$\text{Overall} = \frac{(1-\textit{Text Edit Distance}) \times 100 + \textit{Ta
             <td>0.85B</td>
             <td><ins>97.52</ins></td>
             <td><strong>0.0231</strong></td>
-            <td><strong>98.8063</strong></td>
+            <td>98.8063</td>
             <td>96.0696</td>
             <td>98.1477</td>
             <td><strong>0.1074</strong></td>
