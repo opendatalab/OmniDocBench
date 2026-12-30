@@ -520,8 +520,10 @@ def match_gt2pred_timeout_safe(
 def get_gt_pred_lines(gt_mix,pred_dataset_mix,line_type):
 
     norm_html_lines,gt_lines,pred_lines,norm_gt_lines,norm_pred_lines,gt_cat_list = [],[],[],[],[],[]
+    gt_item_refs = []
     if line_type in ['html_table','latex_table']:
         for item in gt_mix:
+            gt_item_refs.append(item)
             if item.get('fine_category_type'):
                 gt_cat_list.append(item['fine_category_type'])
             else:
@@ -565,6 +567,7 @@ def get_gt_pred_lines(gt_mix,pred_dataset_mix,line_type):
         
         for item in gt_mix:
             if item.get('content'):
+                gt_item_refs.append(item)
                 gt_lines.append(str(item['content']))
                 if item['category_type'] == 'text_all':              
                     norm_gt_lines.append(normalized_text(str(item['content'])))
@@ -579,6 +582,7 @@ def get_gt_pred_lines(gt_mix,pred_dataset_mix,line_type):
                     gt_cat_list.append(item['category_type'])
             # text      
             elif item['category_type'] in ['text_block', 'title', 'code_txt', 'code_txt_caption', 'reference', 'equation_caption','figure_caption', 'figure_footnote', 'table_caption', 'table_footnote', 'code_algorithm', 'code_algorithm_caption','header', 'footer', 'page_footnote', 'page_number']:
+                gt_item_refs.append(item)
                 gt_lines.append(str(item['text']))
                 norm_gt_lines.append(normalized_text(str(item['text'])))
 
@@ -589,6 +593,7 @@ def get_gt_pred_lines(gt_mix,pred_dataset_mix,line_type):
 
             # formula
             elif item['category_type'] == 'equation_isolated':
+                gt_item_refs.append(item)
                 gt_lines.append(str(item['latex']))
                 norm_gt_lines.append(normalized_formula(str(item['latex'])))
 
@@ -607,36 +612,29 @@ def get_gt_pred_lines(gt_mix,pred_dataset_mix,line_type):
             #         gt_cat_list.append(item['category_type'])
 
 
-    filtered_lists = [(a, b, c) for a, b, c in zip(gt_lines, norm_gt_lines, gt_cat_list) if a and b]
-
-    # decompress to three lists
-    if filtered_lists:
-        gt_lines_c, norm_gt_lines_c, gt_cat_list_c = zip(*filtered_lists)
-
-        # convert to lists
-        gt_lines_c = list(gt_lines_c)
-        norm_gt_lines_c = list(norm_gt_lines_c)
-        gt_cat_list_c = list(gt_cat_list_c)
-    else:
-        gt_lines_c = []
-        norm_gt_lines_c = []
-        gt_cat_list_c = []
+    # Drop gt/pred entries that normalize to nothing, keeping the item lists
+    # aligned with the line lists so later index lookups stay valid.
+    gt_kept = [
+        (gt_line, norm_gt_line, gt_cat, gt_item)
+        for gt_line, norm_gt_line, gt_cat, gt_item in zip(gt_lines, norm_gt_lines, gt_cat_list, gt_item_refs)
+        if gt_line and norm_gt_line
+    ]
+    gt_lines_c = [_[0] for _ in gt_kept]
+    norm_gt_lines_c = [_[1] for _ in gt_kept]
+    gt_cat_list_c = [_[2] for _ in gt_kept]
+    gt_items_c = [_[3] for _ in gt_kept]
 
     # pred's empty values
-    filtered_lists = [(a, b) for a, b in zip(pred_lines, norm_pred_lines) if a and b]
+    pred_kept = [
+        (pred_line, norm_pred_line, pred_item)
+        for pred_line, norm_pred_line, pred_item in zip(pred_lines, norm_pred_lines, pred_dataset_mix)
+        if pred_line and norm_pred_line
+    ]
+    pred_lines_c = [_[0] for _ in pred_kept]
+    norm_pred_lines_c = [_[1] for _ in pred_kept]
+    pred_items_c = [_[2] for _ in pred_kept]
 
-    # decompress to two lists
-    if filtered_lists:
-        pred_lines_c, norm_pred_lines_c = zip(*filtered_lists)
-
-        # convert to lists
-        pred_lines_c = list(pred_lines_c)
-        norm_pred_lines_c = list(norm_pred_lines_c)
-    else:
-        pred_lines_c = []
-        norm_pred_lines_c = []
-
-    return gt_lines_c, norm_gt_lines_c, gt_cat_list_c, pred_lines_c, norm_pred_lines_c, gt_mix, pred_dataset_mix
+    return gt_lines_c, norm_gt_lines_c, gt_cat_list_c, pred_lines_c, norm_pred_lines_c, gt_items_c, pred_items_c
 
 
 def match_gt2pred_simple(gt_items, pred_items, line_type, img_name):
