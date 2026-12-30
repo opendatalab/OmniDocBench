@@ -75,7 +75,6 @@ def create_radar_chart(df, title, filename):
 # The function is from https://github.com/intsig-textin/markdown_tester
 def markdown_to_html(markdown_table):
     rows = [row.strip() for row in markdown_table.strip().split('\n')]
-    num_columns = len(rows[0].split('|')) - 2
 
     html_table = '<table>\n  <thead>\n    <tr>\n'
 
@@ -84,8 +83,12 @@ def markdown_to_html(markdown_table):
         html_table += f'      <th>{cell}</th>\n'
     html_table += '    </tr>\n  </thead>\n  <tbody>\n'
 
-    for row in rows[2:]:
+    for index, row in enumerate(rows[1:], start=1):
         cells = [cell.strip() for cell in row.split('|')[1:-1]]
+        if index == 1 and len(cells) == len(header_cells) and all(
+            re.fullmatch(r':?-+:?', cell) for cell in cells
+        ):
+            continue
         html_table += '    <tr>\n'
         for cell in cells:
             html_table += f'      <td>{cell}</td>\n'
@@ -93,19 +96,8 @@ def markdown_to_html(markdown_table):
 
     html_table += '  </tbody>\n</table>\n'
     return html_table
-def convert_markdown_to_html(self, markdown_content, md_type):
-    # Define a regex pattern to find Markdown tables with newlines
-    markdown_content = markdown_content.replace('\r', '')
-    pattern = re.compile(r'\|\s*.*?\s*\|\n', re.DOTALL)
 
-    # Find all matches in the Markdown content
-    matches = pattern.findall(markdown_content)
-    for match in matches:
-        html_table = markdown_to_html(match)
-        markdown_content = markdown_content.replace(match, html_table, 1)  # Only replace the first occurrence
-    res_html = convert_table(replace_table_with_placeholder(markdown_content))
 
-    return res_html
 def convert_table_str(s):
     s = re.sub(r'<table.*?>','<table>',s)
     s = re.sub(r'<th','<td',s)
@@ -126,10 +118,8 @@ def merge_table(md):
     for line in md:
         table_temp += line
     return convert_table_str(table_temp)
-def find_md_table_mode(line):
-    if re.search(r'-*?:',line) or re.search(r'---',line) or re.search(r':-*?',line):
-        return True
-    return False
+
+
 def delete_table_and_body(input_list):
     res = []
     for line in input_list:
@@ -167,41 +157,20 @@ def replace_table_with_placeholder(input_string):
     temp_block = ""
     last_line = ""
 
-    org_table_list = []
-    in_org_table = False
-
-    for idx, line in enumerate(lines):
-        # if not in_org_table:
-        # if "<table>" not in last_line and in_table_block == False and temp_block != "":
-        #     output_lines.append(merge_tables(temp_block))
-        #     temp_block = ""
+    for line in lines:
         if "<table>" in line:
-            # if "<table><tr" in line:
-            #     org_table_list.append(line)
-            #     in_org_table = True
-            #     output_lines.append(last_line)
-            #     continue
-            # else:
             in_table_block = True
             temp_block += last_line
         elif in_table_block:
-            if not find_md_table_mode(last_line) and "</thead>" not in last_line:
-                temp_block += "\n" + last_line
+            temp_block += "\n" + last_line
             if "</table>" in last_line:
-                if "<table>" not in line:
-                    in_table_block = False
-                    output_lines.append(merge_tables(temp_block))
-                    temp_block = ""
+                in_table_block = False
+                output_lines.append(merge_tables(temp_block))
+                temp_block = ""
         else:
             output_lines.append(last_line)
 
         last_line = line
-        # else:
-        #     org_table_list.append(line)
-        #     if "</table" in line:
-        #         in_org_table = False
-        #         last_line = merge_table(org_table_list)
-        #         org_table_list = []
 
     if last_line:
         if in_table_block or "</table>" in last_line:
@@ -223,18 +192,11 @@ def convert_table(input_str):
 
     return output_str
 
+
 def convert_markdown_to_html(markdown_content):
-    # Define a regex pattern to find Markdown tables with newlines
-    markdown_content = markdown_content.replace('\r', '')+'\n'
-    pattern = re.compile(r'\|\s*.*?\s*\|\n', re.DOTALL)
-
-    # Find all matches in the Markdown content
-    matches = pattern.findall(markdown_content)
-
-    for match in matches:
-        html_table = markdown_to_html(match)
-        markdown_content = markdown_content.replace(match, html_table, 1)  # Only replace the first occurrence
-
-    res_html = convert_table(replace_table_with_placeholder(markdown_content))
-
-    return res_html
+    markdown_content = markdown_content.replace('\r', '') + '\n'
+    # Keep rows together so only the row after the header can be a delimiter.
+    row = r'\|.*\|[ \t]*\n'
+    table = re.compile(rf'{row}(?:[ \t>]*{row})*')
+    markdown_content = table.sub(lambda match: markdown_to_html(match.group()), markdown_content)
+    return convert_table(replace_table_with_placeholder(markdown_content))
