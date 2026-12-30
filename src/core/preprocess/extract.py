@@ -847,14 +847,13 @@ def md_tex_filter(content):
     content = re.sub(r'\\section\*?\{\s*(.*?)\s*\}', r'\1', content, flags=re.DOTALL)
 
     # extract texts
-    res = content.split('\n\n')
-    if len(res) == 1:
-        res = content.split('\n')  # some models do not use double newlines, so use single newlines to split
-
+    # Some models split paragraphs with single newlines. Keep the separator
+    # in the offset calculation so text stays aligned with tables and formulas.
+    separator = '\n\n' if '\n\n' in content else '\n'
     content_position = 0
-    for text in res:
-        position = [content_position, content_position+len(text)]
-        content_position += len(text)
+    for text in content.split(separator):
+        position = [content_position, content_position + len(text)]
+        content_position = position[1] + len(separator)
         text = text.strip()
         text = text.strip('\n')
         # print('ori_text: ', text)
