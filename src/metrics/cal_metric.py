@@ -324,8 +324,8 @@ class call_BLEU():
             for sample in samples:
                 gt = sample['norm_gt'] if sample.get('norm_gt') else sample['gt']
                 pred = sample['norm_pred'] if sample.get('norm_pred') else sample['pred']
-                predictions.append(gt)
-                references.append(pred)
+                predictions.append(pred)
+                references.append(gt)
             bleu = evaluate.load("bleu", keep_in_memory=True, experiment_id=random.randint(1, 1e8))
             bleu_results = bleu.compute(predictions=predictions, references=references)
             result[group_name] = bleu_results["bleu"]
@@ -347,8 +347,8 @@ class call_METEOR():
             for sample in samples:
                 gt = sample['norm_gt'] if sample.get('norm_gt') else sample['gt']
                 pred = sample['norm_pred'] if sample.get('norm_pred') else sample['pred']
-                predictions.append(gt)
-                references.append(pred)
+                predictions.append(pred)
+                references.append(gt)
             meteor = evaluate.load('meteor', keep_in_memory=True, experiment_id=random.randint(1, 1e8))
             meteor_results = meteor.compute(predictions=predictions, references=references)
             result[group_name] = meteor_results['meteor']
