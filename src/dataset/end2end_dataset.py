@@ -1998,15 +1998,16 @@ class End2EndDataset():
         return len(norm_text)
 
     def _resolve_prediction_path(self, pred_folder, img_name):
-        pred_path = os.path.join(pred_folder, img_name[:-4] + '.md')
+        stem, _ = os.path.splitext(img_name)
+        pred_path = os.path.join(pred_folder, stem + '.md')
         if os.path.exists(pred_path):
             return pred_path
 
-        pred_path = os.path.join(pred_folder, img_name[:-4].replace('.pdf', '') + '.mmd')
+        pred_path = os.path.join(pred_folder, stem.replace('.pdf', '') + '.mmd')
         if os.path.exists(pred_path):
             return pred_path
 
-        pred_path = os.path.join(pred_folder, img_name[:-4].replace('.pdf', '') + '.md')
+        pred_path = os.path.join(pred_folder, stem.replace('.pdf', '') + '.md')
         if os.path.exists(pred_path):
             return pred_path
 

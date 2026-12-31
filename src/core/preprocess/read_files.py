@@ -1,5 +1,13 @@
 import json
 
+
+def page_image_name(img_id):
+    """Strip the numeric suffix added to formula IDs, keeping the page filename."""
+    name = str(img_id) if img_id is not None else ''
+    page, _, index = name.rpartition('_')
+    return page if page and index.isdecimal() else name
+
+
 def read_md_file(filepath):
     with open(filepath, 'r', encoding='utf-8') as file:
         content = file.read()
