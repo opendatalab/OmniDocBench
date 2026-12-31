@@ -289,13 +289,16 @@ def normalized_formula(text):
     text = text.replace('~', '')
     hspace_pattern = re.compile(r"\\hspace\{.*?\}")
     text = hspace_pattern.sub('', text)
+    # Strip column specifications before removing the environment names.
+    text = re.sub(
+        r"(\\begin\{(?:array|tabular)\}(?:\s*\[[tbc]\])?)\s*\{[lcr|\s]+\}", r"\1", text
+    )
     begin_pattern = re.compile(r"\\begin\{.*?\}")
     text = begin_pattern.sub('', text)
     end_pattern = re.compile(r"\\end\{.*?\}")
     text = end_pattern.sub('', text)
     col_sep = re.compile(r"\\arraycolsep.*?\}")
     text = col_sep.sub('', text)
-    text = re.sub(r'\{[lcr| ]+\}', '', text)
     text = text.strip('.')
     
     for filter_text in filter_list:
